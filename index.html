@@ -1,1 +1,647 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>拾光文具店 Stationery Shop</title>
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --surface: #ffffff;
+      --ink: #22201d;
+      --muted: #6b655e;
+      --accent: #2b5b4c;
+      --accent-ink: #ffffff;
+      --accent-soft: #e8f0ed;
+      --border: #e6dfd5;
+      --danger: #b43228;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button {
+      font: inherit;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 500;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+    .btn-publish {
+      background: #1d4ed8;
+      color: #ffffff;
+      border-color: #1d4ed8;
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.18);
+    }
+    .btn-danger {
+      background: #fff5f5;
+      color: var(--danger);
+      border-color: #f3c6c2;
+    }
+    .btn-sm { padding: 5px 10px; font-size: 0.875rem; }
+
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    .hero p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      background: #efeae2;
+    }
+    .card-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .card-title { margin: 0 0 4px; font-size: 1.05rem; font-weight: 700; }
+    .card-desc { margin: 0 0 12px; color: var(--muted); font-size: 0.88rem; flex: 1; }
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .price { font-weight: 700; color: var(--accent); font-size: 1.05rem; }
+
+    .checkout-panel {
+      margin-top: 32px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .checkout-panel h2 { margin: 0 0 14px; font-size: 1.2rem; }
+    .cart-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .qty-box { display: inline-flex; align-items: center; gap: 6px; }
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.15rem;
+      font-weight: 700;
+      padding: 14px 0;
+    }
+    .pay-box {
+      background: var(--accent-soft);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 0.92rem;
+    }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 4px; }
+    .field input, .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font: inherit;
+      background: #fff;
+    }
+    .wa-btn {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 1rem;
+      background: #16a34a;
+      color: #fff;
+      border-color: #16a34a;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: 14px;
+      max-width: 640px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 20px;
+      border: 1px solid var(--border);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .modal-head h3 { margin: 0; font-size: 1.15rem; }
+    .admin-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 80;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <a class="brand" href="#">拾光文具店</a>
+      <div class="nav-actions">
+        <button type="button" onclick="openModal('adminModal')">後台管理</button>
+        <button type="button" class="btn-publish" onclick="openModal('publishModal')">免費發布上線</button>
+        <button type="button" class="btn-primary" onclick="scrollToCheckout()">購物車 (<span id="navCartCount">0</span>)</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>精選文具・書寫與手帳好物</h1>
+      <p>加入購物車後填寫收件資料，即可一鍵經 WhatsApp 傳送訂單並查看轉數快／PayMe 付款資訊。</p>
+    </section>
+
+    <section class="grid" id="productGrid"></section>
+
+    <section class="checkout-panel" id="checkoutSection">
+      <h2>購物車與 WhatsApp 結帳</h2>
+      <div id="cartList"></div>
+      <div class="total-row">
+        <span>總金額</span>
+        <span id="cartTotal">HK$ 0</span>
+      </div>
+
+      <div class="pay-box">
+        <div>
+          <strong>轉數快 (FPS) 號碼：</strong><span id="fpsNumber">12345678</span>
+          <button type="button" class="btn-sm" onclick="copyText('12345678', '已複製轉數快號碼')">複製 FPS</button>
+        </div>
+        <div style="margin-top:6px;">
+          <strong>PayMe：</strong><span id="paymeInfo">PayMe ID / 連結：@stationeryhk</span>
+          <button type="button" class="btn-sm" onclick="copyText('@stationeryhk', '已複製 PayMe 資料')">複製 PayMe</button>
+        </div>
+      </div>
+
+      <form id="orderForm" onsubmit="submitWhatsAppOrder(event)">
+        <div class="field">
+          <label for="customerName">姓名 *</label>
+          <input id="customerName" type="text" required placeholder="例如：陳大文" />
+        </div>
+        <div class="field">
+          <label for="customerPhone">電話 *</label>
+          <input id="customerPhone" type="tel" required placeholder="例如：91234567" />
+        </div>
+        <div class="field">
+          <label for="deliveryAddress">送貨地址 / 順豐站或智能櫃代碼 *</label>
+          <textarea id="deliveryAddress" rows="2" required placeholder="例如：順豐站 H852XXXXX 或詳細地址"></textarea>
+        </div>
+        <button type="submit" class="wa-btn">以 WhatsApp 送出訂單</button>
+      </form>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="adminModal" onclick="backdropClose(event, 'adminModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>商家後台管理</h3>
+        <button type="button" class="btn-sm" onclick="closeModal('adminModal')">關閉</button>
+      </div>
+
+      <form id="productForm" onsubmit="saveProduct(event)">
+        <input type="hidden" id="editId" />
+        <div class="field">
+          <label for="pName">產品名稱 *</label>
+          <input id="pName" type="text" required placeholder="例如：日式透明筆袋" />
+        </div>
+        <div class="field">
+          <label for="pPrice">價格 (HK$) *</label>
+          <input id="pPrice" type="number" min="1" step="1" required placeholder="例如：58" />
+        </div>
+        <div class="field">
+          <label for="pImage">圖片網址 (URL)</label>
+          <input id="pImage" type="url" placeholder="https://..." />
+        </div>
+        <div class="field">
+          <label for="pDesc">產品描述</label>
+          <input id="pDesc" type="text" placeholder="簡短特色說明" />
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px;">
+          <button type="submit" class="btn-primary" id="saveProdBtn">新增產品</button>
+          <button type="button" onclick="resetProductForm()">清除表單</button>
+          <button type="button" class="btn-danger" onclick="resetDefaultProducts()">重設為預設 4 款產品</button>
+        </div>
+      </form>
+
+      <h4 style="margin:0 0 8px;">現有產品列表</h4>
+      <div id="adminProductList"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="publishModal" onclick="backdropClose(event, 'publishModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>免費發布上線教學</h3>
+        <button type="button" class="btn-sm" onclick="closeModal('publishModal')">關閉</button>
+      </div>
+      <p><strong>方法一：GitHub Pages</strong></p>
+      <ol>
+        <li>在 GitHub 建立公開倉庫（Repository），例如 <code>stationery-shop</code>。</li>
+        <li>建立或上傳 <code>index.html</code> 並按 Commit changes。</li>
+        <li>進入倉庫 <strong>Settings &gt; Pages</strong>，Branch 選 <code>main</code> 並按 Save，等待約 1–2 分鐘即可取得公開網址。</li>
+      </ol>
+      <p><strong>方法二：Netlify Drop</strong></p>
+      <ol>
+        <li>前往 <code>app.netlify.com/drop</code>。</li>
+        <li>將包含 <code>index.html</code> 的檔案或資料夾拖曳上去，即可即時取得免費網址。</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const WHATSAPP_NUMBER = "85291234567"; // 可改為你的 WhatsApp 號碼
+    const STORAGE_KEY = "hk_stationery_products_v1";
+
+    const DEFAULT_PRODUCTS = [
+      {
+        id: "p1",
+        name: "鋼筆套裝",
+        price: 128,
+        desc: "順滑書寫手感，附墨水囊與筆盒。",
+        image: "https://images.unsplash.com/photo-1583485088034-697b5bc54ccd?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        id: "p2",
+        name: "日系手帳本",
+        price: 88,
+        desc: "內頁紙質厚實不透墨，適合日常規劃與拼貼。",
+        image: "https://images.unsplash.com/photo-1517842645767-c639042777db?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        id: "p3",
+        name: "多色原子筆組",
+        price: 48,
+        desc: "多款柔和色系，筆記標記與畫重點都合適。",
+        image: "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        id: "p4",
+        name: "裝飾和紙膠帶套裝",
+        price: 38,
+        desc: "易撕好貼不留殘膠，點綴手帳與禮物包裝。",
+        image: "https://images.unsplash.com/photo-1456735190827-d1262f71b8a3?auto=format&fit=crop&w=800&q=80"
+      }
+    ];
+
+    let products = loadProducts();
+    let cart = [];
+
+    function loadProducts() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [...DEFAULT_PRODUCTS];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : [...DEFAULT_PRODUCTS];
+      } catch {
+        return [...DEFAULT_PRODUCTS];
+      }
+    }
+
+    function persistProducts() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function copyText(text, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+      } else {
+        fallbackCopy(text, msg);
+      }
+    }
+
+    function fallbackCopy(text, msg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast(msg);
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById("productGrid");
+      grid.innerHTML = products.map(p => `
+        <article class="card">
+          <img src="${escapeAttr(p.image || DEFAULT_PRODUCTS[0].image)}" alt="${escapeAttr(p.name)}" />
+          <div class="card-body">
+            <h2 class="card-title">${escapeHtml(p.name)}</h2>
+            <p class="card-desc">${escapeHtml(p.desc || "")}</p>
+            <div class="card-footer">
+              <span class="price">HK$ ${Number(p.price)}</span>
+              <button type="button" class="btn-primary btn-sm" onclick="addToCart('${escapeAttr(p.id)}')">加入購物車</button>
+            </div>
+          </div>
+        </article>
+      `).join("");
+      renderAdminList();
+    }
+
+    function addToCart(id) {
+      const prod = products.find(p => p.id === id);
+      if (!prod) return;
+      const existing = cart.find(item => item.id === id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ id: prod.id, name: prod.name, price: Number(prod.price), qty: 1 });
+      }
+      renderCart();
+      showToast(`已加入：${prod.name}`);
+    }
+
+    function changeQty(id, delta) {
+      const item = cart.find(i => i.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        cart = cart.filter(i => i.id !== id);
+      }
+      renderCart();
+    }
+
+    function removeCartItem(id) {
+      cart = cart.filter(i => i.id !== id);
+      renderCart();
+    }
+
+    function renderCart() {
+      const list = document.getElementById("cartList");
+      const totalEl = document.getElementById("cartTotal");
+      const countEl = document.getElementById("navCartCount");
+
+      const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
+      const totalPrice = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      countEl.textContent = totalQty;
+      totalEl.textContent = `HK$ ${totalPrice}`;
+
+      if (!cart.length) {
+        list.innerHTML = `<p style="color:var(--muted); margin:8px 0;">購物車暫時未有商品。</p>`;
+        return;
+      }
+
+      list.innerHTML = cart.map(item => `
+        <div class="cart-item">
+          <div>
+            <strong>${escapeHtml(item.name)}</strong>
+            <div style="font-size:0.88rem; color:var(--muted);">HK$ ${item.price} × ${item.qty} = HK$ ${item.price * item.qty}</div>
+          </div>
+          <div class="qty-box">
+            <button type="button" class="btn-sm" onclick="changeQty('${escapeAttr(item.id)}', -1)">-</button>
+            <span>${item.qty}</span>
+            <button type="button" class="btn-sm" onclick="changeQty('${escapeAttr(item.id)}', 1)">+</button>
+            <button type="button" class="btn-sm btn-danger" onclick="removeCartItem('${escapeAttr(item.id)}')">刪除</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function submitWhatsAppOrder(e) {
+      e.preventDefault();
+      if (!cart.length) {
+        showToast("請先將商品加入購物車");
+        return;
+      }
+      const name = document.getElementById("customerName").value.trim();
+      const phone = document.getElementById("customerPhone").value.trim();
+      const address = document.getElementById("deliveryAddress").value.trim();
+      const totalPrice = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+
+      const lines = cart.map(i => `- ${i.name} x${i.qty} (HK$${i.price * i.qty})`).join("\n");
+      const message = [
+        "你好，我想落單購買以下文具：",
+        lines,
+        `總金額：HK$ ${totalPrice}`,
+        `姓名：${name}`,
+        `電話：${phone}`,
+        `送貨資料：${address}`
+      ].join("\n");
+
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function backdropClose(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function scrollToCheckout() {
+      document.getElementById("checkoutSection").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function saveProduct(e) {
+      e.preventDefault();
+      const editId = document.getElementById("editId").value;
+      const name = document.getElementById("pName").value.trim();
+      const price = Number(document.getElementById("pPrice").value);
+      const image = document.getElementById("pImage").value.trim();
+      const desc = document.getElementById("pDesc").value.trim();
+
+      if (!name || !price || price <= 0) return;
+
+      if (editId) {
+        products = products.map(p => p.id === editId ? { ...p, name, price, image, desc } : p);
+        showToast("已更新產品");
+      } else {
+        products.push({
+          id: "p_" + Date.now(),
+          name,
+          price,
+          image: image || DEFAULT_PRODUCTS[0].image,
+          desc
+        });
+        showToast("已新增產品");
+      }
+
+      persistProducts();
+      renderProducts();
+      resetProductForm();
+    }
+
+    function editProduct(id) {
+      const prod = products.find(p => p.id === id);
+      if (!prod) return;
+      document.getElementById("editId").value = prod.id;
+      document.getElementById("pName").value = prod.name;
+      document.getElementById("pPrice").value = prod.price;
+      document.getElementById("pImage").value = prod.image || "";
+      document.getElementById("pDesc").value = prod.desc || "";
+      document.getElementById("saveProdBtn").textContent = "儲存修改";
+    }
+
+    function deleteProduct(id) {
+      products = products.filter(p => p.id !== id);
+      persistProducts();
+      renderProducts();
+      showToast("已刪除產品");
+    }
+
+    function resetProductForm() {
+      document.getElementById("editId").value = "";
+      document.getElementById("productForm").reset();
+      document.getElementById("saveProdBtn").textContent = "新增產品";
+    }
+
+    function resetDefaultProducts() {
+      products = [...DEFAULT_PRODUCTS];
+      persistProducts();
+      renderProducts();
+      resetProductForm();
+      showToast("已還原為預設 4 款產品");
+    }
+
+    function renderAdminList() {
+      const box = document.getElementById("adminProductList");
+      box.innerHTML = products.map(p => `
+        <div class="admin-row">
+          <div>
+            <strong>${escapeHtml(p.name)}</strong> — HK$ ${Number(p.price)}
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn-sm" onclick="editProduct('${escapeAttr(p.id)}')">編輯</button>
+            <button type="button" class="btn-sm btn-danger" onclick="deleteProduct('${escapeAttr(p.id)}')">刪除</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>
 
